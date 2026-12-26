@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-pwa>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -9,8 +9,11 @@
     Den neuen Wert nennt die Browser-Konsole in der CSP-Fehlermeldung ('sha256-...').
     Beim Hosten zusätzlich als HTTP-Header setzen: Content-Security-Policy: frame-ancestors 'none'
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Y7Id7ozTF9UL/wMEoujY+aDkBLi090AKKk37W9iwjSM='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pdzW683jNHwNNVAb0fFVkq1QVjZHy5yRW5wJEhTgPog='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
   <meta name="theme-color" content="#1B4332" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <title>FloraLab – Pflanzentracker &amp; Nährlösungs-Rechner (Offline)</title>
   <style>
     :root {
@@ -1236,7 +1239,7 @@
       const STORAGE_KEY = 'floralab_offline_v1';
       const CORRUPT_BACKUP_KEY = 'floralab_offline_v1_corrupt_backup';
       const LAST_BACKUP_KEY = 'floralab_offline_v1_last_backup';
-      const APP_VERSION = '0.7';
+      const APP_VERSION = '0.8';
       const SCHEMA_VERSION = 10;
       const BACKUP_REMINDER_DAYS = 30;
       const BACKUP_SNOOZE_DAYS = 7;
@@ -1985,6 +1988,7 @@
         'Übersicht': 'Overview',
         'Dünger & Protokoll': 'Fertilizers & Log',
         'Offline-Speicher': 'Offline storage',
+        '<strong>Als App installieren:</strong> Die installierte App hat einen eigenen Speicher. Exportiere vorher ein Backup und importiere es danach in der App.': '<strong>Install as an app:</strong> The installed app has its own storage. Export a backup first, then import it in the app.',
         'Rechner': 'Calculator',
         'Bibliothek': 'Library',
         'Hauptnavigation': 'Main navigation',
@@ -2000,6 +2004,15 @@
         return /iPhone|iPad|iPod/.test(ua)
           || /^Apple/.test(navigator.vendor || '') // auch iPads, die sich als Mac ausgeben
           || (/Safari\//.test(ua) && !/Chrom|Edg|OPR|Android/.test(ua));
+      }
+
+      // Gehostet und mit sw.js ausgeliefert, also als App installierbar (nicht bei lokal geöffneter Datei)
+      function isInstallable() {
+        return document.documentElement.dataset.pwa !== undefined && window.isSecureContext && window.location.protocol !== 'file:';
+      }
+
+      function isInstalledApp() {
+        return navigator.standalone === true || Boolean(window.matchMedia?.('(display-mode: standalone)').matches);
       }
 
       function generateId(prefix) {
@@ -5025,6 +5038,9 @@
               <svg class="icon-sm" aria-hidden="true"><use href="#i-upload"/></svg>
               <span>${tr('Backup importieren (.json)')}</span>
             </button>
+            ${isAppleWebKit() && isInstallable() && !isInstalledApp() ? `
+              <p id="install-hint" class="text-xs text-muted">${tr('<strong>Als App installieren:</strong> Die installierte App hat einen eigenen Speicher. Exportiere vorher ein Backup und importiere es danach in der App.')}</p>
+            ` : ''}
 
             <div class="divider-top mt-2">
               <span class="field-label">${tr('Für Tabellenprogramme')}</span>
@@ -8191,7 +8207,7 @@
         showToast(tr`Einige Pflegedaten liegen in der Zukunft. Bitte prüfe das Datum deines Geräts (heute: ${formatDate(todayISO())}).`, 'warning');
       }
       // Nur im Web-App-Paket: Dateien für die Offline-Nutzung zwischenspeichern
-      if (document.documentElement.dataset.pwa !== undefined && 'serviceWorker' in navigator && window.isSecureContext) {
+      if (isInstallable() && 'serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline-Modus nicht verfügbar:', err));
       }
     })();

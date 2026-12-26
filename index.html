@@ -9,7 +9,7 @@
     Den neuen Wert nennt die Browser-Konsole in der CSP-Fehlermeldung ('sha256-...').
     Beim Hosten zusätzlich als HTTP-Header setzen: Content-Security-Policy: frame-ancestors 'none'
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-pdzW683jNHwNNVAb0fFVkq1QVjZHy5yRW5wJEhTgPog='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IWWTdD+O3MfnM0voqjwSn7kwF73NhstT6Qb9/cjAOG4='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
   <meta name="theme-color" content="#1B4332" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
@@ -243,6 +243,8 @@
       flex-shrink: 0;
     }
     .brand-mark-sm { width: 32px; height: 32px; border-radius: 8px; }
+    .brand-mark svg { width: 34px; height: 34px; }
+    .brand-mark-sm svg { width: 28px; height: 28px; }
     .brand-title { font-size: 18px; font-weight: 700; color: var(--forest); letter-spacing: -0.02em; line-height: 1.1; }
     .brand-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
@@ -564,6 +566,17 @@
       cursor: pointer;
     }
     .check-row input[type="checkbox"] { accent-color: var(--brand); width: 15px; height: 15px; flex-shrink: 0; }
+
+    .input[readonly] { opacity: 0.55; }
+
+    /* Umschalter Alle / Drinnen / Draußen */
+    .place-filter .tab-btn { padding: 8px 14px; }
+    @media (max-width: 639px) {
+      .tabs.place-filter { display: flex; flex-wrap: nowrap; }
+      .place-filter .tab-btn { flex: 1 1 auto; padding: 8px 4px; }
+    }
+    .install-steps { margin: 4px 0 8px; padding-left: 20px; font-size: 13px; color: var(--text-body); }
+    .install-steps li { margin-top: 4px; }
 
     /* Plant Grid */
     .plants-grid {
@@ -1114,6 +1127,7 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/></symbol>
     <symbol id="i-edit" viewBox="0 0 24 24"><path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24"><path stroke-width="1.5" d="M12 22V12.6M12 20c0-3.2-2.2-5.1-5.9-5.2 0 3.5 2.2 5.2 5.9 5.2zM12 18c0-3.2 2.2-5.3 5.9-5.5 0 3.7-2.2 5.5-5.9 5.5z"/><g fill="currentColor" stroke="none"><ellipse cx="12" cy="4.55" rx="1.75" ry="2.15" transform="rotate(0 12 7.6)"/><ellipse cx="12" cy="4.55" rx="1.75" ry="2.15" transform="rotate(72 12 7.6)"/><ellipse cx="12" cy="4.55" rx="1.75" ry="2.15" transform="rotate(144 12 7.6)"/><ellipse cx="12" cy="4.55" rx="1.75" ry="2.15" transform="rotate(216 12 7.6)"/><ellipse cx="12" cy="4.55" rx="1.75" ry="2.15" transform="rotate(288 12 7.6)"/></g><circle cx="12" cy="7.6" r="1.55" fill="#F2C14E" stroke-width=".5" style="stroke:var(--brand)"/></symbol>
     <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><path d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z"/></symbol>
@@ -1130,7 +1144,7 @@
     <aside class="sidebar">
       <div class="sidebar-header">
         <div class="brand-mark">
-          <svg class="icon-lg" aria-hidden="true"><use href="#i-sprout"/></svg>
+          <svg class="icon-lg" aria-hidden="true"><use href="#i-flower"/></svg>
         </div>
         <div>
           <h1 class="brand-title">FloraLab</h1>
@@ -1176,7 +1190,7 @@
     <header class="mobile-header">
       <div class="mobile-brand">
         <div class="brand-mark brand-mark-sm">
-          <svg class="icon" aria-hidden="true"><use href="#i-sprout"/></svg>
+          <svg class="icon" aria-hidden="true"><use href="#i-flower"/></svg>
         </div>
         <span class="brand-title">FloraLab</span>
       </div>
@@ -1239,8 +1253,8 @@
       const STORAGE_KEY = 'floralab_offline_v1';
       const CORRUPT_BACKUP_KEY = 'floralab_offline_v1_corrupt_backup';
       const LAST_BACKUP_KEY = 'floralab_offline_v1_last_backup';
-      const APP_VERSION = '0.8';
-      const SCHEMA_VERSION = 10;
+      const APP_VERSION = '0.9';
+      const SCHEMA_VERSION = 11;
       const BACKUP_REMINDER_DAYS = 30;
       const BACKUP_SNOOZE_DAYS = 7;
       const LOG_PAGE_SIZE = 100;
@@ -1644,7 +1658,7 @@
         '{0} bearbeiten': 'Edit {0}',
         '{0} löschen': 'Delete {0}',
         'Pflanzen-Datenbank': 'Plant Database',
-        'Klima-, Substrat- und exakte Nährstoffprofile deiner Zimmerpflanzen.': 'Climate, substrate and exact nutrient profiles for your houseplants.',
+        'Klima-, Substrat- und exakte Nährstoffprofile deiner Pflanzen.': 'Climate, substrate and exact nutrient profiles for your plants.',
         'Pflanze hinzufügen': 'Add plant',
         'Nach Name, Standort oder Substrat suchen...': 'Search by name, location or substrate...',
         'Pflanzen durchsuchen': 'Search plants',
@@ -1988,7 +2002,39 @@
         'Übersicht': 'Overview',
         'Dünger & Protokoll': 'Fertilizers & Log',
         'Offline-Speicher': 'Offline storage',
-        '<strong>Als App installieren:</strong> Die installierte App hat einen eigenen Speicher. Exportiere vorher ein Backup und importiere es danach in der App.': '<strong>Install as an app:</strong> The installed app has its own storage. Export a backup first, then import it in the app.',
+        'Als App installieren': 'Install as an app',
+        'FloraLab zum Startbildschirm hinzufügen': 'Add FloraLab to your home screen',
+        'iPhone und iPad (Safari)': 'iPhone and iPad (Safari)',
+        'Exportiere oben ein Backup. Die installierte App hat einen eigenen Speicher und startet ohne deine Daten.': 'Export a backup above. The installed app has its own storage and starts without your data.',
+        'Tippe auf das Teilen-Symbol. Siehst du es nicht, öffne zuerst das Menü neben der Adresse.': 'Tap the Share icon. If you do not see it, open the menu next to the address first.',
+        'Wähle „Zum Home-Bildschirm“. Fehlt der Eintrag, scrolle nach unten oder tippe auf „Mehr anzeigen“.': 'Choose “Add to Home Screen”. If it is missing, scroll down or tap “View More”.',
+        'Lass „Als Web-App öffnen“ eingeschaltet, falls der Schalter erscheint, und tippe auf „Hinzufügen“.': 'Leave “Open as Web App” turned on if the switch appears, then tap “Add”.',
+        'Öffne FloraLab über das neue Symbol und importiere dort unter „Optionen“ dein Backup.': 'Open FloraLab from the new icon and import your backup there under “Options”.',
+        'Android (Chrome)': 'Android (Chrome)',
+        'Tippe oben rechts auf das Menü ⋮.': 'Tap the ⋮ menu at the top right.',
+        'Wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“ und bestätige.': 'Choose “Add to Home screen” or “Install app” and confirm.',
+        'Öffne FloraLab über das neue Symbol. Deine Daten aus Chrome sind dort weiter da.': 'Open FloraLab from the new icon. Your data from Chrome is still there.',
+        'Bereich': 'Area',
+        'Drinnen': 'Indoors',
+        'Draußen': 'Outdoors',
+        'Alle': 'All',
+        'Drinnen / Draußen': 'Indoors / outdoors',
+        'Nach Bereich filtern': 'Filter by area',
+        'In diesem Bereich gibt es keine Pflanzen.': 'There are no plants in this area.',
+        'Welche Pflanzen stehen draußen?': 'Which plants are outdoors?',
+        'Mit Haken = draußen, ohne Haken = drinnen.': 'Checked = outdoors, unchecked = indoors.',
+        'Alle nach draußen': 'Move all outdoors',
+        'Alle nach drinnen': 'Move all indoors',
+        '{0} umgestellt.': '{0} moved.',
+        'Umstellung rückgängig gemacht.': 'Move undone.',
+        'bei Bedarf': 'as needed',
+        'Nur bei Bedarf': 'Only as needed',
+        'Nicht regelmäßig düngen': 'No regular fertilizing',
+        'Nicht regelmäßig düngen, nur bei Bedarf (z. B. im Beet)': 'No regular fertilizing, only as needed (e.g. in a garden bed)',
+        'Im Winter normal weiterpflegen': 'Normal care in winter',
+        'Im Winter normal weiterpflegen (z. B. Pflanzenlampe)': 'Keep normal care in winter (e.g. grow light)',
+        'Im Winter unverändert': 'Unchanged in winter',
+        'Ohne Wirkung, solange „Im Winter normal weiterpflegen“ eingeschaltet ist.': 'Has no effect while “Keep normal care in winter” is turned on.',
         'Rechner': 'Calculator',
         'Bibliothek': 'Library',
         'Hauptnavigation': 'Main navigation',
@@ -2393,6 +2439,10 @@
           // null = automatisch aus dem normalen Intervall, beim Düngen steht 0 für eine Winterpause
           winterWaterInterval: optionalInt(raw.winterWaterInterval, 1),
           winterFertInterval: optionalInt(raw.winterFertInterval, 0),
+          // Seit Version 11; ältere Daten kennen die Felder nicht: drinnen, mit Winterintervallen, regelmäßig düngen
+          winterNormal: raw.winterNormal === true,
+          noRegularFert: raw.noRegularFert === true,
+          outdoor: raw.outdoor === true,
           // Bewusst NICHT auf heute kürzen: Eine falsch gestellte Uhr würde sonst alle Daten überschreiben
           lastWatered: safeIsoDate(raw.lastWatered, today),
           lastFertilized: safeIsoDate(raw.lastFertilized, today),
@@ -2779,6 +2829,7 @@
         plantSearch: '',
         plantFilterDue: 'all',
         plantFilterSubstrate: '',
+        placeFilter: 'all', // 'all' | 'indoor' | 'outdoor', gilt für Übersicht und Pflanzenliste
         logFilterPlant: 'all',
         logFilterType: 'all',
         logLimit: LOG_PAGE_SIZE,
@@ -3232,10 +3283,19 @@
         if (state.plantFilterSubstrate !== '' && !substrates.has(state.plantFilterSubstrate)) {
           state.plantFilterSubstrate = '';
         }
+        if (!hasOutdoorPlants()) state.placeFilter = 'all'; // der Umschalter ist dann nicht zu sehen
         const plantIds = new Set(state.plants.map(p => p.id));
         if (state.logFilterPlant !== 'all' && state.logFilterPlant !== FILTER_DELETED && !plantIds.has(state.logFilterPlant)) {
           state.logFilterPlant = 'all';
         }
+      }
+
+      function hasOutdoorPlants() {
+        return state.plants.some(p => p.outdoor);
+      }
+
+      function isInPlaceFilter(plant) {
+        return state.placeFilter === 'all' || plant.outdoor === (state.placeFilter === 'outdoor');
       }
 
       function applyTheme() {
@@ -3671,6 +3731,7 @@
         exportCSV(tr('pflanzen'), [
           [tr('Name'), p => p.name],
           [tr('Standort'), p => p.nickname],
+          [tr('Bereich'), p => (p.outdoor ? tr('Draußen') : tr('Drinnen'))],
           [tr('Substrat'), p => p.substrate],
           [tr('Substrattyp'), p => tr(SUBSTRATE_TYPES[p.substrateType].label)],
           [tr('Max. Ammonium + Harnstoff (%)'), p => p.maxReducedN],
@@ -3684,6 +3745,8 @@
           [tr('Düngeintervall (Tage)'), p => p.fertInterval],
           [tr('Gießintervall Winter (Tage)'), p => p.winterWaterInterval ?? tr('automatisch')],
           [tr('Düngeintervall Winter (Tage, 0 = Pause)'), p => p.winterFertInterval ?? tr('automatisch')],
+          [tr('Im Winter normal weiterpflegen'), p => (p.winterNormal ? tr('ja') : tr('nein'))],
+          [tr('Nicht regelmäßig düngen'), p => (p.noRegularFert ? tr('ja') : tr('nein'))],
           [tr('Zuletzt gegossen'), p => csvDate(p.lastWatered)],
           [tr('Zuletzt gedüngt'), p => csvDate(p.lastFertilized)],
           [tr('pH Min'), p => p.phMin],
@@ -3810,6 +3873,7 @@
 
       // Düngen: Greift der Saisonstart, das auch so benennen
       function getFertStatus(plant, intervals) {
+        if (plant.noRegularFert) return { code: 'on-demand', label: tr('bei Bedarf'), remaining: 999, urgency: 0 };
         const winterFert = winterIntervals(plant).fert;
         const status = getCareStatus(plant.lastFertilized, intervals.fert, winterFert);
         if (status.code === 'future' || status.code === 'paused' || status.remaining > 0) return status;
@@ -3830,6 +3894,7 @@
       }
 
       function winterIntervals(plant) {
+        if (plant.winterNormal) return { water: plant.waterInterval, fert: plant.fertInterval };
         return {
           water: plant.winterWaterInterval ?? Math.min(365, Math.round(plant.waterInterval * WINTER_WATER_FACTOR)),
           fert: plant.winterFertInterval ?? Math.min(365, Math.round(plant.fertInterval * WINTER_FERT_FACTOR))
@@ -3838,7 +3903,7 @@
 
       // Aktuell gültige Abstände in Tagen; fert = 0 bedeutet Winterpause
       function careIntervals(plant) {
-        if (state.settings.winterMode === true && isWinterMonth()) return { ...winterIntervals(plant), winter: true };
+        if (state.settings.winterMode === true && isWinterMonth() && !plant.winterNormal) return { ...winterIntervals(plant), winter: true };
         return { water: plant.waterInterval, fert: plant.fertInterval, winter: false };
       }
 
@@ -4995,6 +5060,33 @@
         return tr`Speicher: ${pct < 0.1 ? tr('unter 0,1') : de(pct, pct < 10 ? 1 : 0)} % belegt (${Math.max(1, Math.round(used / 1000))} von rund ${MAX_STORAGE_CHARS / 1000} KB)`;
       }
 
+      // Anleitung passend zum Gerät; am Computer beide zum Nachlesen
+      function renderInstallHint() {
+        const isAndroid = /Android/.test(navigator.userAgent || '');
+        const isAppleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (isAppleWebKit() && navigator.maxTouchPoints > 1);
+        const steps = (title, items) => `
+          <p class="field-label mt-2">${title}</p>
+          <ol class="install-steps">${items.map(item => `<li>${item}</li>`).join('')}</ol>
+        `;
+        return `
+          <details id="install-hint" class="more">
+            <summary><span>${tr('Als App installieren')}<small>${tr('FloraLab zum Startbildschirm hinzufügen')}</small></span></summary>
+            ${isAndroid ? '' : steps(tr('iPhone und iPad (Safari)'), [
+              tr('Exportiere oben ein Backup. Die installierte App hat einen eigenen Speicher und startet ohne deine Daten.'),
+              tr('Tippe auf das Teilen-Symbol. Siehst du es nicht, öffne zuerst das Menü neben der Adresse.'),
+              tr('Wähle „Zum Home-Bildschirm“. Fehlt der Eintrag, scrolle nach unten oder tippe auf „Mehr anzeigen“.'),
+              tr('Lass „Als Web-App öffnen“ eingeschaltet, falls der Schalter erscheint, und tippe auf „Hinzufügen“.'),
+              tr('Öffne FloraLab über das neue Symbol und importiere dort unter „Optionen“ dein Backup.')
+            ])}
+            ${isAppleMobile ? '' : steps(tr('Android (Chrome)'), [
+              tr('Tippe oben rechts auf das Menü ⋮.'),
+              tr('Wähle „Zum Startbildschirm hinzufügen“ oder „App installieren“ und bestätige.'),
+              tr('Öffne FloraLab über das neue Symbol. Deine Daten aus Chrome sind dort weiter da.')
+            ])}
+          </details>
+        `;
+      }
+
       function openOptionsModal() {
         const hasCorruptRecovery = Boolean(state.corruptRawBackup);
         openModal(`
@@ -5038,9 +5130,7 @@
               <svg class="icon-sm" aria-hidden="true"><use href="#i-upload"/></svg>
               <span>${tr('Backup importieren (.json)')}</span>
             </button>
-            ${isAppleWebKit() && isInstallable() && !isInstalledApp() ? `
-              <p id="install-hint" class="text-xs text-muted">${tr('<strong>Als App installieren:</strong> Die installierte App hat einen eigenen Speicher. Exportiere vorher ein Backup und importiere es danach in der App.')}</p>
-            ` : ''}
+            ${isInstallable() && !isInstalledApp() ? renderInstallHint() : ''}
 
             <div class="divider-top mt-2">
               <span class="field-label">${tr('Für Tabellenprogramme')}</span>
@@ -5230,7 +5320,7 @@
         const upcoming = enriched.flatMap(({ plant, status }) => [
           { plant, what: tr('Gießen'), ...status.water },
           { plant, what: tr('Düngen'), ...status.fert }
-        ]).filter(c => c.code !== 'paused');
+        ]).filter(c => c.code !== 'paused' && c.code !== 'on-demand');
         const days = Math.min(...upcoming.map(c => c.remaining));
         const next = upcoming.filter(c => c.remaining === days);
         const others = next.length - 1;
@@ -5247,6 +5337,23 @@
         return n === 0 ? tr('Noch keine Pflanze markiert') : tr`${plantCount(n)} markiert`;
       }
 
+      function renderPlaceFilter() {
+        if (!hasOutdoorPlants()) return '';
+        const outdoor = state.plants.filter(p => p.outdoor).length;
+        const options = [['all', tr('Alle'), state.plants.length], ['indoor', tr('Drinnen'), state.plants.length - outdoor], ['outdoor', tr('Draußen'), outdoor]];
+        return `
+          <div>
+            <div class="tabs place-filter" role="group" aria-label="${tr('Nach Bereich filtern')}">
+              ${options.map(([key, label, n]) => `<button type="button" data-action="place-filter" data-id="${key}" aria-pressed="${state.placeFilter === key}" class="tab-btn ${state.placeFilter === key ? 'active' : ''}">${label} (${n})</button>`).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      function outdoorLabel() {
+        return `<i class="emoji" aria-hidden="true">🌳</i> ${tr('Draußen')}`;
+      }
+
       function renderDueRow({ plant, status }) {
         const pid = escapeHtml(plant.id);
         const avClass = status.maxUrgency === 3 ? 'u3' : status.maxUrgency === 2 ? 'u2' : 'u0';
@@ -5255,6 +5362,7 @@
             <div class="row-title-wrap">
               <h4 class="row-title">${escapeHtml(plant.name)}</h4>
               <span class="badge badge-xs badge-neutral wrap-any">${escapeHtml(plant.substrate)}</span>
+              ${plant.outdoor ? `<span class="badge badge-xs badge-neutral">${outdoorLabel()}</span>` : ''}
             </div>
             ${plant.nickname ? `<p class="row-place">${escapeHtml(plant.nickname)}</p>` : ''}
             <div class="row-meta">
@@ -5300,16 +5408,18 @@
         let dueWater = 0;
         let dueFert = 0;
 
-        const enriched = state.plants.map(p => {
+        const enriched = state.plants.filter(isInPlaceFilter).map(p => {
           const status = getPlantOverallUrgency(p);
           if (status.water.urgency >= 2) dueWater++;
           if (status.fert.urgency >= 2) dueFert++;
           return { plant: p, status };
         }).sort((a, b) => b.status.maxUrgency - a.status.maxUrgency || a.status.minRemaining - b.status.minRemaining);
 
-        // Kurzfassung: überfällig, heute, in höchstens 2 Tagen oder „Datum prüfen“. Markierte bleiben immer sichtbar
+        // Kurzfassung: überfällig, heute, in höchstens 2 Tagen oder „Datum prüfen“. Markierte bleiben immer sichtbar,
+        // im gewählten Bereich ausgeblendete verlieren die Markierung
         const { bulk } = state;
-        const plantIds = new Set(state.plants.map(p => p.id));
+        const listTotal = enriched.length;
+        const plantIds = new Set(enriched.map(e => e.plant.id));
         bulk.selected.forEach((id) => { if (!plantIds.has(id)) bulk.selected.delete(id); });
         const isDueSoon = ({ status }) => status.maxUrgency >= DUE_SOON_URGENCY;
         const dueCount = enriched.filter(isDueSoon).length;
@@ -5399,11 +5509,13 @@
               </div>
             ` : ''}
 
+            ${renderPlaceFilter()}
+
             <div class="kpi-grid">
               <div class="card kpi-card">
                 <p class="kpi-label">${tr('Pflanzenbestand')}</p>
-                <p class="kpi-value">${totalPlants}</p>
-                <p class="kpi-sub">${tr('In deiner Datenbank')}</p>
+                <p class="kpi-value">${listTotal}</p>
+                <p class="kpi-sub">${state.placeFilter === 'all' ? tr('In deiner Datenbank') : state.placeFilter === 'outdoor' ? tr('Draußen') : tr('Drinnen')}</p>
               </div>
               <div class="card kpi-card">
                 <p class="kpi-label">${tr('Gießen fällig')}</p>
@@ -5426,7 +5538,7 @@
               <div class="card-header is-wrap">
                 <div>
                   <h3 class="font-bold" style="color:var(--forest);">${state.showAllDue ? tr('Alle Pflanzen') : tr('Heute &amp; demnächst fällig')}</h3>
-                  <span class="text-xs text-muted">${state.settings.winterMode === true && isWinterMonth() ? `<i class="emoji" aria-hidden="true">❄️</i> ${tr('Winterintervalle ·')} ` : ''}${shown.length === totalPlants ? plantCount(totalPlants) : tr`${shown.length} von ${plantCount(totalPlants)}`}</span>
+                  <span class="text-xs text-muted">${state.settings.winterMode === true && isWinterMonth() ? `<i class="emoji" aria-hidden="true">❄️</i> ${tr('Winterintervalle ·')} ` : ''}${shown.length === listTotal ? plantCount(listTotal) : tr`${shown.length} von ${plantCount(listTotal)}`}</span>
                 </div>
                 ${totalPlants > 0 ? `<button type="button" id="bulk-toggle" data-action="bulk-toggle" aria-pressed="${bulk.active}" class="btn btn-secondary btn-sm">${bulk.active ? tr('Auswahl beenden') : tr('Mehrere auswählen')}</button>` : ''}
               </div>
@@ -5442,10 +5554,12 @@
               <div class="list-divide">
                 ${totalPlants === 0
                   ? `<div class="empty-state">${tr('Noch keine Pflanzen angelegt. Tippe oben auf „Neue Pflanze“.')}</div>`
+                  : listTotal === 0
+                  ? `<div class="empty-state">${tr('In diesem Bereich gibt es keine Pflanzen.')}</div>`
                   : `${dueCount === 0 && !state.showAllDue ? renderNextCare(enriched) : ''}${shown.map(renderDueRow).join('')}`}
-                ${dueCount < totalPlants && (state.showAllDue || shown.length < totalPlants) ? `
+                ${dueCount < listTotal && (state.showAllDue || shown.length < listTotal) ? `
                   <div style="padding:12px 20px;text-align:center;">
-                    <button type="button" data-action="toggle-all-due" class="btn btn-secondary btn-sm">${state.showAllDue ? tr('Nur bald fällige anzeigen') : tr`Alle ${plantCount(totalPlants)} anzeigen`}</button>
+                    <button type="button" data-action="toggle-all-due" class="btn btn-secondary btn-sm">${state.showAllDue ? tr('Nur bald fällige anzeigen') : tr`Alle ${plantCount(listTotal)} anzeigen`}</button>
                   </div>
                 ` : ''}
               </div>
@@ -5469,7 +5583,7 @@
         // Jedes Wort muss vorkommen; Groß-/Kleinschreibung, Akzente und Leerzeichen am Rand sind egal
         const fold = text => String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         const words = fold(state.plantSearch).split(/\s+/).filter(Boolean);
-        const filtered = state.plants.filter(p => {
+        const filtered = state.plants.filter(isInPlaceFilter).filter(p => {
           const haystack = fold(`${p.name} ${p.nickname} ${p.substrate}`);
           const matchesSearch = words.every(w => haystack.includes(w));
           const matchesSub = state.plantFilterSubstrate === '' || p.substrate === state.plantFilterSubstrate;
@@ -5502,7 +5616,7 @@
                 <div class="plant-card-top">
                   <div>
                     <h3 class="plant-card-name">${escapeHtml(p.name)}</h3>
-                    <p class="plant-card-nick">${escapeHtml(p.nickname || p.substrate)}</p>
+                    <p class="plant-card-nick">${p.outdoor ? `${outdoorLabel()} · ` : ''}${escapeHtml(p.nickname || p.substrate)}</p>
                   </div>
                   ${statusBadge}
                 </div>
@@ -5522,7 +5636,7 @@
                   </div>
                   <div class="mini-tile">
                     <span class="mini-tile-label">${tr('Intervall')}</span>
-                    <span class="mini-tile-val">${intervals.winter ? '<i class="emoji" aria-hidden="true">❄️</i> ' : ''}<i class="emoji" aria-hidden="true">💧</i> ${tr`${intervals.water}T`} · <i class="emoji" aria-hidden="true">🧪</i> ${intervals.fert === 0 ? tr('Pause') : tr`${intervals.fert}T`}</span>
+                    <span class="mini-tile-val">${intervals.winter ? '<i class="emoji" aria-hidden="true">❄️</i> ' : ''}<i class="emoji" aria-hidden="true">💧</i> ${tr`${intervals.water}T`} · <i class="emoji" aria-hidden="true">🧪</i> ${p.noRegularFert ? tr('bei Bedarf') : intervals.fert === 0 ? tr('Pause') : tr`${intervals.fert}T`}</span>
                   </div>
                 </div>
 
@@ -5555,13 +5669,18 @@
             <div class="page-header">
               <div>
                 <h2 class="page-title">${tr('Pflanzen-Datenbank')}</h2>
-                <p class="page-subtitle">${tr('Klima-, Substrat- und exakte Nährstoffprofile deiner Zimmerpflanzen.')}</p>
+                <p class="page-subtitle">${tr('Klima-, Substrat- und exakte Nährstoffprofile deiner Pflanzen.')}</p>
               </div>
-              <button type="button" data-action="open-add-plant" class="btn btn-primary">
-                <svg class="icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
-                <span>${tr('Pflanze hinzufügen')}</span>
-              </button>
+              <div class="btn-group">
+                ${state.plants.length > 0 ? `<button type="button" data-action="open-places" class="btn btn-secondary">${tr('Drinnen / Draußen')}</button>` : ''}
+                <button type="button" data-action="open-add-plant" class="btn btn-primary">
+                  <svg class="icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
+                  <span>${tr('Pflanze hinzufügen')}</span>
+                </button>
+              </div>
             </div>
+
+            ${renderPlaceFilter()}
 
             <div class="card filter-bar">
               <div class="search-wrap">
@@ -6476,7 +6595,7 @@
           <div class="modal-head">
             <div>
               <h3 id="modal-title-heading" class="modal-title">${escapeHtml(p.name)}</h3>
-              <p class="text-xs text-muted wrap-any">${escapeHtml(p.nickname || '')}${p.nickname ? ' · ' : ''}${escapeHtml(p.substrate)}</p>
+              <p class="text-xs text-muted wrap-any">${p.outdoor ? `${outdoorLabel()} · ` : ''}${escapeHtml(p.nickname || '')}${p.nickname ? ' · ' : ''}${escapeHtml(p.substrate)}</p>
             </div>
             <button type="button" id="modal-close-btn" class="icon-btn" aria-label="${tr('Schließen')}">✕</button>
           </div>
@@ -6502,10 +6621,11 @@
                 <span class="font-bold text-sm" style="display:block;">${intervals.winter ? '<i class="emoji" aria-hidden="true">❄️</i> ' : ''}${tr`Alle ${intervals.water} Tage`}</span>
                 <span class="text-xs text-muted">${tr`Zuletzt: ${formatDate(p.lastWatered)}`}</span>
                 ${actualInterval === null ? '' : `<span class="text-xs text-muted" style="display:block;">${tr`Ø tatsächlich ${de(actualInterval, 1)} Tage (Soll ${intervals.water})`}</span>`}
+                ${p.winterNormal && state.settings.winterMode === true ? `<span class="text-xs text-muted" style="display:block;">${tr('Im Winter unverändert')}</span>` : ''}
               </div>
               <div class="mini-tile">
                 <span class="mini-tile-label">${tr('Düngeintervall')}</span>
-                <span class="font-bold text-sm" style="display:block;">${intervals.winter ? '<i class="emoji" aria-hidden="true">❄️</i> ' : ''}${intervals.fert === 0 ? tr('Winterpause') : tr`Alle ${intervals.fert} Tage`}</span>
+                <span class="font-bold text-sm" style="display:block;">${intervals.winter && !p.noRegularFert ? '<i class="emoji" aria-hidden="true">❄️</i> ' : ''}${p.noRegularFert ? tr('Nur bei Bedarf') : intervals.fert === 0 ? tr('Winterpause') : tr`Alle ${intervals.fert} Tage`}</span>
                 <span class="text-xs text-muted">${tr`Zuletzt: ${formatDate(p.lastFertilized)}`}</span>
               </div>
               <div class="mini-tile">
@@ -6596,6 +6716,7 @@
           lightPpfd: '150–250 PPFD', lightDesc: tr('Hell indirekt'),
           tempMin: 20, tempMax: 26, rhMin: 60, rhMax: 75,
           waterInterval: 7, fertInterval: 14,
+          outdoor: state.placeFilter === 'outdoor',
           lastWatered: today, lastFertilized: today,
           phMin: 5.5, phMax: 6.5, targetEc: 1.1,
           targets: { ...DEFAULT_TARGETS },
@@ -6629,6 +6750,11 @@
                 <input id="pf-nick" name="nickname" maxlength="120" value="${escapeHtml(p.nickname)}" placeholder="${tr('z. B. Ostfenster')}" class="input" />
               </div>
             </div>
+            <fieldset class="choice-group">
+              <legend class="field-label">${tr('Bereich')}</legend>
+              <label class="choice"><input type="radio" name="place" value="indoor" ${p.outdoor ? '' : 'checked'} /><span><i class="emoji" aria-hidden="true">🏠</i> ${tr('Drinnen')}</span></label>
+              <label class="choice"><input type="radio" name="place" value="outdoor" ${p.outdoor ? 'checked' : ''} /><span>${outdoorLabel()}</span></label>
+            </fieldset>
             <div>
               <label class="field-label" for="pf-sub">${tr('Substrat')}</label>
               <input id="pf-sub" name="substrate" maxlength="80" value="${escapeHtml(p.substrate)}" class="input" />
@@ -6636,6 +6762,16 @@
             <div class="grid-sm-2" style="grid-template-columns:repeat(2,1fr);">
               <div><label class="field-label" for="pf-wint">${tr('Gießen (Tage)')}</label><input id="pf-wint" type="number" step="1" min="1" max="365" required name="waterInterval" value="${safeNum(p.waterInterval, 7)}" class="input" /></div>
               <div><label class="field-label" for="pf-fint">${tr('Düngen (Tage)')}</label><input id="pf-fint" type="number" step="1" min="1" max="365" required name="fertInterval" value="${safeNum(p.fertInterval, 14)}" class="input" /></div>
+            </div>
+            <div>
+              <label class="check-row">
+                <input type="checkbox" id="pf-no-fert" name="noRegularFert" ${p.noRegularFert ? 'checked' : ''} />
+                <span>${tr('Nicht regelmäßig düngen, nur bei Bedarf (z. B. im Beet)')}</span>
+              </label>
+              <label class="check-row">
+                <input type="checkbox" id="pf-winter-normal" name="winterNormal" ${p.winterNormal ? 'checked' : ''} />
+                <span>${tr('Im Winter normal weiterpflegen (z. B. Pflanzenlampe)')}</span>
+              </label>
             </div>
             <div class="grid-sm-2">
               <div>
@@ -6699,6 +6835,7 @@
                     <div><label class="field-label-xs" for="pf-wfint">${tr('Düngen im Winter (T., 0 = Pause)')}</label><input id="pf-wfint" type="number" step="1" min="0" max="365" name="winterFertInterval" value="${p.winterFertInterval ?? ''}" placeholder="${tr('automatisch')}" class="input" /></div>
                   </div>
                   <p class="text-xs text-muted mt-1">${tr`${state.settings.winterMode === true ? tr`Gilt von ${monthName(state.settings.winterStart)} bis ${monthName(state.settings.winterEnd)}.` : tr('Derzeit ausgeschaltet, siehe „Optionen“.')} Leer = 1,5-facher Gieß- und doppelter Düngeabstand.`}</p>
+                  <p id="pf-winter-off" class="text-xs text-muted mt-1">${tr('Ohne Wirkung, solange „Im Winter normal weiterpflegen“ eingeschaltet ist.')}</p>
                 </div>
                 <div>
                   <label class="field-label" for="pf-notes">${tr('Notizen')}</label>
@@ -6715,6 +6852,18 @@
 
         document.getElementById('modal-close-btn').onclick = requestCloseModal;
         document.getElementById('cancel-plant-btn').onclick = closeModal;
+        // Abstände, die gerade nicht gelten, nur sperren: readonly behält den Wert, blockiert das Speichern aber nicht
+        const noFertInp = document.getElementById('pf-no-fert');
+        const winterNormalInp = document.getElementById('pf-winter-normal');
+        const lockUnusedIntervals = () => {
+          document.getElementById('pf-fint').readOnly = noFertInp.checked;
+          document.getElementById('pf-wwint').readOnly = winterNormalInp.checked;
+          document.getElementById('pf-wfint').readOnly = winterNormalInp.checked || noFertInp.checked;
+          document.getElementById('pf-winter-off').classList.toggle('hidden', !winterNormalInp.checked);
+        };
+        noFertInp.onchange = lockUnusedIntervals;
+        winterNormalInp.onchange = lockUnusedIntervals;
+        lockUnusedIntervals();
         // Substrattyp folgt dem Freitext und die Grenze dem Typ, solange beide nicht selbst angepasst wurden
         const subInp = document.getElementById('pf-sub');
         const typeInp = document.getElementById('pf-subtype');
@@ -6854,9 +7003,12 @@
             rhMin: rMin,
             rhMax: rMax,
             waterInterval: fd.get('waterInterval'),
-            fertInterval: fd.get('fertInterval'),
+            fertInterval: fd.get('fertInterval') || p.fertInterval,
             winterWaterInterval: fd.get('winterWaterInterval'),
             winterFertInterval: fd.get('winterFertInterval'),
+            winterNormal: fd.get('winterNormal') !== null,
+            noRegularFert: fd.get('noRegularFert') !== null,
+            outdoor: fd.get('place') === 'outdoor',
             lastWatered: lw,
             lastFertilized: lf,
             phMin: pMin,
@@ -6873,6 +7025,68 @@
           closeModal();
           confirmSaved(existing ? tr('Pflanze aktualisiert.') : source ? tr('Pflanze dupliziert.') : tr('Pflanze hinzugefügt.'));
         };
+      }
+
+      // Mehrere Pflanzen auf einmal nach draußen oder drinnen umstellen
+      function openPlacesModal() {
+        const before = new Map(state.plants.map(p => [p.id, p.outdoor]));
+        openModal(`
+          <div class="modal-head">
+            <div>
+              <h3 id="modal-title-heading" class="modal-title">${tr('Welche Pflanzen stehen draußen?')}</h3>
+              <p class="text-xs text-muted">${tr('Mit Haken = draußen, ohne Haken = drinnen.')}</p>
+            </div>
+            <button type="button" id="modal-close-btn" class="icon-btn" aria-label="${tr('Schließen')}">✕</button>
+          </div>
+          <form id="places-form" class="modal-body stack-sm">
+            <div class="btn-group">
+              <button type="button" id="places-all" class="btn btn-secondary btn-sm">${tr('Alle nach draußen')}</button>
+              <button type="button" id="places-none" class="btn btn-secondary btn-sm">${tr('Alle nach drinnen')}</button>
+            </div>
+            <div class="bulk-list list-divide">
+              ${state.plants.map(p => `
+                <div class="bulk-item">
+                  <label class="check-row"><input type="checkbox" name="outdoor" value="${escapeHtml(p.id)}" ${p.outdoor ? 'checked' : ''} /><span class="wrap-any">${escapeHtml(p.name)}${p.nickname ? ` (${escapeHtml(p.nickname)})` : ''}</span></label>
+                </div>
+              `).join('')}
+            </div>
+            <div class="btn-group mt-2" style="justify-content:flex-end;">
+              <button type="button" id="cancel-places-btn" class="btn btn-secondary btn-sm">${tr('Abbrechen')}</button>
+              <button type="submit" class="btn btn-primary btn-sm">${tr('Speichern')}</button>
+            </div>
+          </form>
+        `);
+        const form = document.getElementById('places-form');
+        const boxes = [...form.querySelectorAll('input[name="outdoor"]')];
+        document.getElementById('modal-close-btn').onclick = requestCloseModal;
+        document.getElementById('cancel-places-btn').onclick = closeModal;
+        document.getElementById('places-all').onclick = () => boxes.forEach((box) => { box.checked = true; });
+        document.getElementById('places-none').onclick = () => boxes.forEach((box) => { box.checked = false; });
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          // Nur selbst geänderte Haken übernehmen, falls ein anderer Tab inzwischen etwas umgestellt hat
+          const wanted = new Map(boxes.filter(box => box.checked !== before.get(box.value)).map(box => [box.value, box.checked]));
+          const changed = state.plants.filter(p => wanted.has(p.id) && p.outdoor !== wanted.get(p.id)).map(p => p.id);
+          if (changed.length > 0 && !setPlaces(new Map(changed.map(id => [id, wanted.get(id)])))) return; // Tab-Konflikt: Formular bleibt offen
+          closeModal();
+          if (changed.length === 0) return;
+          confirmSaved(tr`${plantCount(changed.length)} umgestellt.`, 'success', {
+            label: tr('Rückgängig'),
+            onClick: () => {
+              if (setPlaces(new Map(changed.map(id => [id, !wanted.get(id)])))) confirmSaved(tr('Umstellung rückgängig gemacht.'), 'warning');
+            }
+          });
+        };
+      }
+
+      // places = Map: Pflanzen-ID -> draußen? Rückgabe false = Tab-Konflikt, nichts geändert
+      function setPlaces(places) {
+        state.plants = state.plants.map(p => (places.has(p.id) ? { ...p, outdoor: places.get(p.id) } : p));
+        syncFilters();
+        persistState();
+        if (persistConflict) return false;
+        render();
+        return true;
       }
 
       function openFertFormModal(fertId = null) {
@@ -7854,13 +8068,18 @@
           state.bulk.active = start;
           render();
         } else if (action === 'bulk-mark-due') {
-          state.plants.filter(p => getPlantOverallUrgency(p).maxUrgency >= 2).forEach(p => state.bulk.selected.add(p.id));
+          state.plants.filter(p => isInPlaceFilter(p) && getPlantOverallUrgency(p).maxUrgency >= 2).forEach(p => state.bulk.selected.add(p.id));
           render();
           if (state.bulk.selected.size === 0) showToast(tr('Heute ist keine Pflanze fällig.'), 'warning');
         } else if (action === 'bulk-water') {
           requestBulkCare('water');
         } else if (action === 'bulk-fert') {
           requestBulkCare('fertilize');
+        } else if (action === 'place-filter') {
+          state.placeFilter = id;
+          render();
+        } else if (action === 'open-places') {
+          openPlacesModal();
         } else if (action === 'toggle-all-due') {
           state.showAllDue = !state.showAllDue;
           render();

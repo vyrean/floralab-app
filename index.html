@@ -9,7 +9,7 @@
     Den neuen Wert nennt die Browser-Konsole in der CSP-Fehlermeldung ('sha256-...').
     Beim Hosten zusätzlich als HTTP-Header setzen: Content-Security-Policy: frame-ancestors 'none'
   -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-IWWTdD+O3MfnM0voqjwSn7kwF73NhstT6Qb9/cjAOG4='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0MezD/KHADd6oCln8oXj8sCZFOQSVbSdz5qzhjXnuhA='; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none';" />
   <meta name="theme-color" content="#1B4332" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
@@ -38,6 +38,7 @@
       --sage-soft: rgba(232, 243, 236, 0.65);
       --mint: #D8F3DC;
       --border: #E2E8E4;
+      --track-border: #7F8D85; /* Rahmen der Reglerbahn */
       --text: #1F2933;
       --text-strong: #0F172A;
       --muted: #566375;
@@ -91,6 +92,7 @@
       --sage-soft: rgba(38, 64, 50, 0.6);
       --mint: #2F4D3D;
       --border: #2D3A33;
+      --track-border: #7D9287;
       --text: #DCE5E0;
       --text-strong: #F3F7F5;
       --text-soft: #B4C1BA;
@@ -156,7 +158,8 @@
     ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); }
 
-    /* Range Slider: hohe Tippfläche, schmale Schiene */
+    /* Range Slider: hohe Tippfläche, schmale Schiene. Der Rahmen hält die Bahn sichtbar, auch wenn ein Browser
+       mit eigenem Dunkelmodus (Samsung Internet) die Flächen umfärbt */
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -168,8 +171,8 @@
       touch-action: pan-y;
     }
     input[type="range"]:focus-visible { outline: 2px solid var(--pine); outline-offset: 2px; border-radius: 8px; }
-    input[type="range"]::-webkit-slider-runnable-track { height: 6px; background: var(--border); border-radius: 9999px; }
-    input[type="range"]::-moz-range-track { height: 6px; background: var(--border); border-radius: 9999px; }
+    input[type="range"]::-webkit-slider-runnable-track { box-sizing: border-box; height: 8px; background: var(--border); border: 1px solid var(--track-border); border-radius: 9999px; }
+    input[type="range"]::-moz-range-track { box-sizing: border-box; height: 8px; background: var(--border); border: 1px solid var(--track-border); border-radius: 9999px; }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -1253,7 +1256,7 @@
       const STORAGE_KEY = 'floralab_offline_v1';
       const CORRUPT_BACKUP_KEY = 'floralab_offline_v1_corrupt_backup';
       const LAST_BACKUP_KEY = 'floralab_offline_v1_last_backup';
-      const APP_VERSION = '0.9';
+      const APP_VERSION = '0.9.1';
       const SCHEMA_VERSION = 11;
       const BACKUP_REMINDER_DAYS = 30;
       const BACKUP_SNOOZE_DAYS = 7;
@@ -2132,7 +2135,13 @@
       function validateDecimalFields(form) {
         for (const el of form.querySelectorAll('[data-num]:not([disabled])')) {
           el.setCustomValidity('');
-          if (el.value.trim() === '') continue; // Pflichtfelder prüft der Browser
+          if (el.value.trim() === '') {
+            if (!el.required) continue;
+            // Nur Leerzeichen lässt der Browser im Pflichtfeld durch, gespeichert würde sonst still ein Standardwert
+            el.value = '';
+            el.reportValidity();
+            return false;
+          }
           const n = parseDecimal(el.value);
           const min = el.dataset.min === undefined ? -Infinity : Number(el.dataset.min);
           const max = el.dataset.max === undefined ? Infinity : Number(el.dataset.max);
@@ -4520,7 +4529,11 @@
         if (ferts.length === 0) return null;
         // Spurenelemente kommen entweder aus einem Volldünger als Basis oder aus einem reinen
         // Spurenelement-Dünger mit fester Dosis neben Einzelsalzen. Ist beides da, gewinnt die bessere Mischung.
-        const micros = state.fertilizers.find(f => f.available && isPureMicros(f) && f.microDose);
+        // Mehrere reine Spurenelement-Dünger unterscheiden sich in der Rechnung nur im EC ihrer festen Dosis:
+        // Der mit dem kleinsten lässt am meisten Platz für Nährstoffe, bei Gleichstand gilt der erste.
+        const microsEc = f => ecOfFixedDoses([{ fert: f, dose: f.microDose }]);
+        const micros = state.fertilizers.filter(f => f.available && isPureMicros(f) && f.microDose)
+          .reduce((a, b) => (a && microsEc(a) <= microsEc(b) ? a : b), null);
         const salts = ferts.filter(f => !f.hasMicros);
         const candidates = [];
         if (salts.length < ferts.length || !micros) candidates.push(solveBestMix(plant, ferts, [], base));
@@ -4916,7 +4929,7 @@
         document.querySelector('#modal-box .modal-head').after(bar);
         document.getElementById('discard-keep-btn').onclick = () => {
           bar.remove();
-          document.querySelector('#modal-box .modal-body input')?.focus();
+          firstModalField()?.focus();
         };
         document.getElementById('discard-confirm-btn').onclick = closeModal;
         document.getElementById('discard-keep-btn').focus();
@@ -4946,7 +4959,18 @@
 
       function getFocusableInModal() {
         const box = document.getElementById('modal-box');
-        return [...box.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')];
+        return [...box.querySelectorAll('button:not([disabled]), [href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])')].filter(isShown);
+      }
+
+      // Weder ausgeblendet noch in einem zugeklappten Bereich
+      function isShown(el) {
+        return el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0;
+      }
+
+      // Erstes sichtbares Eingabefeld des Dialogs; bei einer Auswahl aus mehreren Optionen die gewählte
+      function firstModalField() {
+        const fields = document.querySelectorAll('#modal-box .modal-body :is(input:not([type="hidden"]), select, textarea):not([disabled])');
+        return [...fields].find(el => isShown(el) && (el.type !== 'radio' || el.checked));
       }
 
       function isModalOpen() {
@@ -4967,9 +4991,7 @@
         document.body.style.overflow = 'hidden';
         if (!isDialogHash()) pushHash(currentHash() + DIALOG_SUFFIX);
 
-        const preferred = box.querySelector('[data-autofocus]') || box.querySelector(
-          '.modal-body input:not([disabled]):not([type="hidden"]), .modal-body select:not([disabled]), .modal-body textarea:not([disabled])'
-        );
+        const preferred = box.querySelector('[data-autofocus]') || firstModalField();
         const focusables = getFocusableInModal();
         if (preferred) preferred.focus();
         else if (focusables.length > 0) focusables[0].focus();
@@ -5211,6 +5233,7 @@
         document.getElementById('opt-theme').onchange = e => saveOption({ theme: e.target.value });
         document.getElementById('opt-winter').onchange = e => {
           saveOption({ winterMode: e.target.checked });
+          if (!isModalOpen()) return; // Tab-Konflikt: Dialog wurde geschlossen
           for (const id of ['opt-winter-start', 'opt-winter-end']) document.getElementById(id).disabled = !e.target.checked;
         };
         document.getElementById('opt-winter-start').onchange = e => saveOption({ winterStart: Number(e.target.value) });
@@ -6686,7 +6709,7 @@
           openPlantFormModal(p.id);
         };
         document.getElementById('detail-copy-btn').onclick = () => openPlantFormModal(null, p.id);
-        document.getElementById('detail-log-btn').onclick = () => withPlausibleClock(p.id, () => openCareLogModal(p.id));
+        document.getElementById('detail-log-btn').onclick = () => openCareLogModal(p.id);
         document.getElementById('detail-calc-btn').onclick = () => {
           closeModal();
           initCalcForPlant(p.id);
@@ -7268,13 +7291,14 @@
           }
           const nInputs = N_FORMS.map(({ key }) => String(fd.get(`n_${key}`) ?? '').trim());
           let nForms = null;
-          if (N > 0 && nInputs.some(v => v !== '')) {
+          if (nInputs.some(v => v !== '')) {
             nForms = Object.fromEntries(N_FORMS.map(({ key }, i) => [key, safeNum(nInputs[i], 0, 0, 100)]));
             const nSum = nForms.no3 + nForms.nh4 + nForms.urea;
-            if (Math.abs(nSum - N) > N_FORM_SUM_TOLERANCE) {
+            if (N > 0 ? Math.abs(nSum - N) > N_FORM_SUM_TOLERANCE : nSum > 0) {
               showFieldError([...N_FORMS.map(n => `ff-n-${n.key}`), 'ff-N'], tr`Nitrat + Ammonium + Harnstoff ergeben ${de(nSum, 2)} %, der Stickstoffgehalt ist aber ${de(N)} %. Bitte anpassen oder alle drei Felder leeren.`);
               return;
             }
+            if (N === 0) nForms = null;
           }
           const record = sanitizeFertilizer({
             id: f.id,
@@ -7305,6 +7329,7 @@
       // solution = gerade gemischte Nährlösung aus dem Rechner { vol, res, recipe, note }
       function openCareLogModal(plantId = '', type = 'water', solution = null) {
         const preset = state.plants.find(p => p.id === plantId);
+        if (plantId && !preset) return; // inzwischen gelöscht
         const fixedPlant = solution ? null : preset;
         const first = preset || state.plants[0];
         if (!first) return;
@@ -7354,6 +7379,7 @@
               <label class="field-label" for="cl-note">${solution ? tr('Notiz (optional)') : tr('Notiz / Dünger')}</label>
               <input id="cl-note" name="note" maxlength="500" placeholder="${solution ? tr('z. B. neues Blatt') : tr('z. B. Standard-Nährlösung verabreicht')}" class="input" />
             </div>
+            <div id="cl-clock" class="alert-box hidden" role="alert"></div>
             <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;">
               <button type="button" id="jump-calc-btn" class="link-btn ${solution ? 'hidden' : ''}">${tr('→ Nährlösung im Rechner mischen')}</button>
               <div class="btn-group">
@@ -7386,6 +7412,7 @@
           box.classList.toggle('hidden', warnings.length === 0);
           box.innerHTML = `<div>${warnings.map(w => `<p>${escapeHtml(w)}</p>`).join('')}</div>`;
         };
+        const clock = clockCheckFor(form, document.getElementById('cl-clock'));
         form.addEventListener('change', updateWarnings);
         updateWarnings();
         document.getElementById('cl-today').onclick = () => { dateInp.value = todayISO(); updateWarnings(); };
@@ -7417,6 +7444,7 @@
             showToast(tr('Diese Pflanze wurde inzwischen gelöscht.'), 'error');
             return;
           }
+          if (!clock.passes([plant.id])) return;
           const { conflict, trimmed } = addCareLog(plant.id, {
             type: fd.get('type'),
             date,
@@ -7553,6 +7581,11 @@
         const form = document.getElementById('edit-log-form');
         const fields = ['plantId', 'type', 'date', 'volume', 'ec', 'ph', 'note'];
         const initial = Object.fromEntries(fields.map(key => [key, form.elements[key].value]));
+        // Zahlen nach ihrem Wert vergleichen: 1.2 statt 1,2 ist keine Änderung
+        const isChanged = (key) => {
+          const { value, dataset } = form.elements[key];
+          return dataset?.num === undefined ? value !== initial[key] : !Object.is(parseDecimal(value), parseDecimal(initial[key]));
+        };
         document.getElementById('modal-close-btn').onclick = requestCloseModal;
         document.getElementById('cancel-edit-log-btn').onclick = closeModal;
         form.addEventListener('change', () => {
@@ -7567,7 +7600,7 @@
           e.preventDefault();
           if (!validateDecimalFields(form)) return;
           const fd = readFormData(form);
-          const changed = fields.filter(key => form.elements[key].value !== initial[key]);
+          const changed = fields.filter(isChanged);
           const current = state.logs.find(l => l.id === logId);
           if (!current) {
             closeModal();
@@ -7580,8 +7613,8 @@
           }
           const patch = Object.fromEntries(changed.map(key => [key, fd.get(key)]));
           const date = safeIsoDate(form.elements.date.value);
-          const moved = ['plantId', 'type', 'date'].some(key => changed.includes(key));
-          if (!date || (moved && date > todayISO())) {
+          // Ein schon gespeichertes Zukunftsdatum sperrt die übrigen Felder nicht
+          if (!date || (changed.includes('date') && date > todayISO())) {
             showToast(tr('Bitte ein gültiges Datum wählen, das nicht in der Zukunft liegt.'), 'error');
             return;
           }
@@ -7668,7 +7701,7 @@
           byHand: false
         }));
         const amountOf = row => Math.max(0, safeNum(parseDecimal(row.amount.value), 0));
-        let clockConfirmed = false;
+        const clock = clockCheckFor(form, document.getElementById('ml-clock'));
 
         const update = () => {
           const { skipped } = splitByExistingCare(state.plants, 'fertilize', dateInp.value);
@@ -7716,8 +7749,6 @@
         form.addEventListener('change', (e) => {
           const row = rows.find(r => r.check === e.target);
           if (row && !row.check.checked) row.byHand = false;
-          clockConfirmed = false;
-          document.getElementById('ml-clock').classList.add('hidden');
           update();
         });
         document.getElementById('ml-even').onclick = () => {
@@ -7744,15 +7775,7 @@
             showToast(tr`Nichts eingetragen.${skippedNote(skipped, 'fertilize') || tr(' Die markierten Pflanzen wurden inzwischen gelöscht.')}`, 'error');
             return;
           }
-          const clockText = clockConfirmed ? '' : clockWarning(open.map(p => p.id));
-          if (clockText) {
-            const box = document.getElementById('ml-clock');
-            box.innerHTML = `<div>${tr`<strong>Stimmt die Geräteuhr?</strong> ${escapeHtml(clockText)}`}<div class="alert-actions"><button type="button" id="ml-clock-ok" class="btn btn-primary btn-sm">${tr('Datum stimmt, eintragen')}</button></div></div>`;
-            box.classList.remove('hidden');
-            document.getElementById('ml-clock-ok').onclick = () => { clockConfirmed = true; form.requestSubmit(); };
-            document.getElementById('ml-clock-ok').focus();
-            return;
-          }
+          if (!clock.passes(open.map(p => p.id))) return;
           const fd = readFormData(form);
           const measured = safeNum(fd.get('ec'), 0) > 0;
           const { logs, conflict, trimmed, undo } = addCareLogs(open.map((p) => {
@@ -7850,7 +7873,10 @@
           const direction = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : -1;
           const fert = state.fertilizers.find(f => f.id === e.target.dataset.id);
           const step = fert && isWeighed(fert) ? Math.max(0.01, state.settings.scaleStepG / safeNum(state.calc.volumeL, 1, 0.05, 500)) : 0.01;
-          e.target.value = String(Math.round((Number(e.target.value) + direction * step) * 1000) / 1000);
+          const next = Math.round((Number(e.target.value) + direction * step) * 1000) / 1000;
+          // Am Anschlag den Bereich schon beim Tippen erweitern, sonst käme man mit einem großen Waagenschritt nie weiter
+          if (fert && next >= Number(e.target.max)) e.target.max = String(sliderMaxFor(fert, next));
+          e.target.value = String(next);
           e.target.dispatchEvent(new Event('input', { bubbles: true }));
           return;
         }
@@ -7869,6 +7895,28 @@
         const latest = plants.map(p => maxIsoDate(p.lastWatered, p.lastFertilized)).reduce(maxIsoDate, '');
         const whose = plants.length === 1 ? tr`„${plants[0].name}“` : nameList(plants);
         return tr`Dein Gerät meldet heute den ${formatDate(todayISO())}, die letzte Pflege von ${whose} ist aber mit ${plants.length === 1 ? '' : tr('bis zu ')}${formatDate(latest)} gespeichert. Bitte prüfe zuerst Datum und Uhrzeit des Geräts.`;
+      }
+
+      // Dieselbe Warnung innerhalb eines Formulars, beim Eintragen für die dann gewählten Pflanzen.
+      // Nach der Bestätigung wird das Formular erneut abgeschickt; jede Änderung hebt sie wieder auf
+      function clockCheckFor(form, box) {
+        let confirmed = false;
+        form.addEventListener('change', () => {
+          confirmed = false;
+          box.classList.add('hidden');
+        });
+        return {
+          passes(plantIds) {
+            const text = confirmed ? '' : clockWarning(plantIds);
+            if (!text) return true;
+            box.innerHTML = `<div>${tr`<strong>Stimmt die Geräteuhr?</strong> ${escapeHtml(text)}`}<div class="alert-actions"><button type="button" class="btn btn-primary btn-sm">${tr('Datum stimmt, eintragen')}</button></div></div>`;
+            box.classList.remove('hidden');
+            const confirmBtn = box.querySelector('button');
+            confirmBtn.onclick = () => { confirmed = true; form.requestSubmit(); };
+            confirmBtn.focus();
+            return false;
+          }
+        };
       }
 
       // plantIds: eine ID oder mehrere
@@ -7970,8 +8018,8 @@
           return tr`Berechnet via FloraLab (${parts.join(' · ')}${nFormNote})`;
         };
         const solution = { vol, res, recipe, note };
-        if (multiple || plant.isGeneral) openMultiSolutionModal(plant.id, solution); // prüft die Geräteuhr je Auswahl beim Eintragen
-        else withPlausibleClock(plant.id, () => openCareLogModal(plant.id, 'fertilize', solution));
+        if (multiple || plant.isGeneral) openMultiSolutionModal(plant.id, solution);
+        else openCareLogModal(plant.id, 'fertilize', solution);
       }
 
       function keptLogsNote(plantId) {
@@ -8094,7 +8142,7 @@
         } else if (action === 'log-solution-multi') {
           requestLogSolution(true);
         } else if (action === 'open-log-fert') {
-          withPlausibleClock(id, () => openCareLogModal(id, 'fertilize'));
+          openCareLogModal(id, 'fertilize');
         } else if (action === 'backup-now') {
           exportBackupJSON();
         } else if (action === 'backup-later') {
@@ -8383,10 +8431,12 @@
         let notice = '';
         if (target.id === 'calc-volume') {
           const valid = Number.isFinite(parsed) && parsed > 0;
+          const volumeNow = state.calc.volumeL;
           state.calc.volumeL = valid ? Math.min(500, Math.max(0.05, parsed)) : volumeBeforeEdit;
           target.value = de(state.calc.volumeL);
           syncVolumeDependentUI();
-          persistState();
+          // Nur bei einer Änderung speichern: Jedes Speichern lässt andere offene Tabs neu laden
+          if (persistTimer || state.calc.volumeL !== volumeNow || state.calc.volumeL !== volumeBeforeEdit) persistState();
           if (typed === '') notice = tr`Keine Wassermenge eingegeben. Es gilt weiter ${target.value} L.`;
           else if (!invalid && !valid) notice = tr`${quoted} ist als Wassermenge nicht möglich (0,05 bis 500 L). Es gilt weiter ${target.value} L.`;
           else if (valid && parsed !== state.calc.volumeL) notice = tr`Möglich sind 0,05 bis 500 L. Die Wassermenge wurde auf ${target.value} L gesetzt.`;
@@ -8402,7 +8452,7 @@
           updateDoseBox(target.closest('.dose-box'), fert, null);
           fitSliderRange(target.closest('.dose-box'), fid);
           updateCalculatorAnalysis();
-          persistState();
+          if (edited) persistState();
           if (parsed < 0) notice = tr`Negative Mengen sind nicht möglich. Es gilt weiter ${target.value} ${unit}.`;
           else if (edited && parsed / vol > MAX_DOSE_PER_L) notice = tr`Höchstens ${MAX_DOSE_PER_L} ${unit} pro Liter sind möglich. Es gelten ${target.value} ${unit}.`;
           else if (edited && isWeighed(fert) && Math.abs(parsed - total) > 1e-6) {

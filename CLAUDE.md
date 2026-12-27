@@ -1,6 +1,6 @@
 # FloraLab
 
-Offline-Web-App für Pflanzenpflege und Nährlösungen, Oberfläche auf Deutsch (Standard) und Englisch. Die ganze App steckt in `index.html` (Vanilla JS, localStorage). Aktueller Stand: Version 0.9, Schema 11. Antworte auf Deutsch.
+Offline-Web-App für Pflanzenpflege und Nährlösungen, Oberfläche auf Deutsch (Standard) und Englisch. Die ganze App steckt in `index.html` (Vanilla JS, localStorage). Aktueller Stand: Version 0.9.1, Schema 11. Antworte auf Deutsch.
 
 ## Immer beachten
 
